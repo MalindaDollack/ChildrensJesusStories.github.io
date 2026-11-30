@@ -1,9 +1,10 @@
 (function(root){
 'use strict';
-// Alberta permanent UTC-6. A reading day starts at 06:00 ABT (12:00 UTC).
-// Fixed offset avoids outdated timezone tables on older Windows/iPhone browsers.
-function readingDay(now){return new Date(+now-12*60*60*1000).toISOString().slice(0,10);}
-function selectReadings(items,now){var day=readingDay(now);return {day:day,today:items.filter(function(x){return x.date===day;})[0]||null,past:items.filter(function(x){return x.date<day;}).sort(function(a,b){return b.date.localeCompare(a.date);})};}
+// Alberta local time, including historical or future offset changes.
+function localStamp(now){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);var o={};p.forEach(function(x){o[x.type]=x.value;});return o.year+'-'+o.month+'-'+o.day+'T'+(o.hour==='24'?'00':o.hour)+':'+o.minute;}catch(e){return new Date(+now-7*3600000).toISOString().slice(0,16);}}
+function readingDay(now){var stamp=localStamp(now);var day=stamp.slice(0,10);return stamp.slice(11)>='06:00'?day:new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10);}
+function release(x){return x.date+'T'+(x.time||'06:00');}
+function selectReadings(items,now){var day=readingDay(now),stamp=localStamp(now);var available=items.filter(function(x){return release(x)<=stamp;}).sort(function(a,b){return release(b).localeCompare(release(a));});var current=available.filter(function(x){return x.date===day;});return {day:day,today:current[0]||null,past:available.filter(function(x){return x!==current[0];})};}
 root.GardenReadingClock={readingDay:readingDay,selectReadings:selectReadings};
 if(typeof document==='undefined')return;
 var data=root.GARDEN_VIDEO_DATA||{readings:[]};
@@ -17,7 +18,6 @@ function choices(item,parent,key){
   v.setAttribute('aria-label',item.title);screen.appendChild(v);parent.appendChild(screen);
   var a=el('a','Video');a.href=item.video;links.appendChild(a);
  }else{var pending=el('span','Video — coming soon');pending.setAttribute('aria-disabled','true');links.appendChild(pending);}
- if(item.youtube){var yt=el('a','U-Tube');yt.href=item.youtube;yt.target='_blank';yt.rel='noopener';links.appendChild(yt);}
  parent.appendChild(links);
 }
 // A file named today.mp4 in the website root takes priority over dated readings.
@@ -25,8 +25,8 @@ function choices(item,parent,key){
 var todayVideoUrl='today.mp4?v='+Date.now();
 var todayVideoAvailable=false;
 var lastDay='';
-function render(){var selected=selectReadings(data.readings,new Date());if(selected.day===lastDay)return;lastDay=selected.day;
- if(todayVideoAvailable)selected.today={title:"Today’s Bible Reading",video:todayVideoUrl,youtube:null};
+function render(){var selected=selectReadings(data.readings,new Date());var key=selected.day+'|'+(selected.today?release(selected.today):'');if(key===lastDay)return;lastDay=key;
+ if(todayVideoAvailable&&selected.day<'2026-12-01')selected.today={title:"Today’s Bible Reading",video:todayVideoUrl,youtube:null};
  var today=document.getElementById('today-reading');if(today){today.textContent='';var title=el('h3',selected.today?selected.today.title:'Today’s reading is coming soon.');today.appendChild(title);choices(selected.today||{},today,'today');}
  var archive=document.getElementById('past-readings');if(archive){archive.textContent='';selected.past.forEach(function(item,i){var card=el('article',null,'garden-video-card');card.appendChild(el('h2',item.title));choices(item,card,'past-'+i);archive.appendChild(card);});if(!selected.past.length)archive.appendChild(el('p','Past readings will appear here.'));}
 }
