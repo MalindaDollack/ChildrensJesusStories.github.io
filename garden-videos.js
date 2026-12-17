@@ -10,6 +10,7 @@ if(typeof document==='undefined')return;
 var data=root.GARDEN_VIDEO_DATA||{readings:[]};
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
 function choices(item,parent,key){
+ if(Array.isArray(item.parts)){item.parts.forEach(function(part,i){var section=el('section',null,'garden-video-card');section.appendChild(el('h3',part.title));choices(part,section,key+'-part-'+(i+1));parent.appendChild(section);});return;}
  var links=el('div',null,'video-links');
  if(item.video){
   var screen=el('div',null,'video-screen');screen.id='video-screen-'+key;
