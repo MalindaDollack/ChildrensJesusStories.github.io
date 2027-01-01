@@ -3342,12 +3342,13 @@ const books = [
   },
   {
     name:"Larry",
-    title:"Larry the Lizard: Larry Leaps with the Lepers ! Only One Leper Thanks Jesus. The Healing of the Ten Lepers. Luke 17: 11-19 (NIV).",
-    titleHtml:"Larry the Lizard:<br>Larry Leaps<br>with the Lepers !<br>Only One Leper<br>Thanks Jesus.<br>The Healing of the Ten Lepers.<br>Luke 17: 11-19 (NIV).",
+    title:"Larry the Baby Lizard: My Healer, Jesus Heals Ten Men with Leprosy and 1 Lizard Family Too! Larry and His Family Thanked Jesus! Luke 17: 11-19 (NIV).",
+    titleHtml:"Larry the Baby Lizard:<br>My Healer,<br>Jesus Heals Ten Men<br>with Leprosy and<br>1 Lizard Family too,<br><br>Larry and His Family<br>Thanked Jesus !<br><br>Luke 17: 11-19 (NIV).",
     subtitleHtml:"Subtitle:<br>God's Message of<br>Thankfulness and Healing<br>told through the<br><strong class='big-blue-eyes'>BIG BLUE EYES</strong><br>of Larry the Lizard !",
     ref:"Luke 17:11–19 NIV",
-    img:"web-images/larry-new.webp?v=1",
-    release:"Coming January 31, 2027"
+    img:"web-images/larry-saddle-book-cover.webp?v=1",
+    characterImg:"web-images/larry-new.webp?v=1",
+    release:"Coming January 30th, 2027 –<br>The International Day of<br>Leprosy World Wide<br>is January 31st."
   },
   {
     name:"Davy",
@@ -3470,7 +3471,7 @@ document.querySelectorAll('.close-modal').forEach(b=>b.addEventListener('click',
 
 const menu=document.querySelector('.menu');menu.addEventListener('click',()=>{const nav=document.querySelector('nav');nav.classList.toggle('open');menu.setAttribute('aria-expanded',nav.classList.contains('open'))});document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('nav').classList.remove('open')));document.getElementById('year').textContent=new Date().getFullYear();
 
-const characterGrid=document.getElementById('characterGrid');const votes=JSON.parse(localStorage.getItem('storyGardenVotes')||'{}');books.forEach(b=>{const card=document.createElement('button');card.className='character-card';card.type='button';card.innerHTML=b.img?`<img loading="lazy" decoding="async" src="${b.img}" alt="${b.name}"><strong>${b.name}</strong><span>${votes[b.name]||0} vote(s)</span>`:`<div class="placeholder"><span>🔥</span></div><strong>${b.name}</strong><span>${votes[b.name]||0} vote(s)</span>`;card.addEventListener('click',()=>{votes[b.name]=(votes[b.name]||0)+1;localStorage.setItem('storyGardenVotes',JSON.stringify(votes));card.querySelector('span').textContent=`${votes[b.name]} vote(s)`;document.getElementById('voteStatus').textContent=`Thank you! You voted for ${b.name}.`});characterGrid.appendChild(card)});
+const characterGrid=document.getElementById('characterGrid');const votes=JSON.parse(localStorage.getItem('storyGardenVotes')||'{}');books.forEach(b=>{const card=document.createElement('button');card.className='character-card';card.type='button';card.innerHTML=b.img?`<img loading="lazy" decoding="async" src="${b.characterImg||b.img}" alt="${b.name}"><strong>${b.name}</strong><span>${votes[b.name]||0} vote(s)</span>`:`<div class="placeholder"><span>🔥</span></div><strong>${b.name}</strong><span>${votes[b.name]||0} vote(s)</span>`;card.addEventListener('click',()=>{votes[b.name]=(votes[b.name]||0)+1;localStorage.setItem('storyGardenVotes',JSON.stringify(votes));card.querySelector('span').textContent=`${votes[b.name]} vote(s)`;document.getElementById('voteStatus').textContent=`Thank you! You voted for ${b.name}.`});characterGrid.appendChild(card)});
 
 const reviewBook=document.getElementById('reviewBook');books.forEach(b=>reviewBook.insertAdjacentHTML('beforeend',`<option>${b.name}</option>`));const reviewList=document.getElementById('reviewList');function renderReviews(){const reviews=JSON.parse(localStorage.getItem('storyGardenReviews')||'[]');if(!reviews.length){reviewList.innerHTML='<p class="empty">Be the first visitor to leave a review on this device.</p>';return}reviewList.innerHTML=reviews.map(r=>`<article class="review-item"><div class="stars-display">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><strong>${escapeHtml(r.book)}</strong><p>“${escapeHtml(r.review)}”</p><small>— ${escapeHtml(r.name)}</small></article>`).join('')}
 function escapeHtml(text){return String(text).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]))}
